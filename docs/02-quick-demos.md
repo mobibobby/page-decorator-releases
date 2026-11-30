@@ -42,10 +42,11 @@ sequenceDiagram
 picking one table cell masks the whole column. Press **Esc** to cancel picking.
 
 **Only part of the text?** For `Balance: $0.18 as of today`, where only the amount is private:
-pick the element and set **Rule type** to **Part of the text: regex pattern**. The pattern is
-prefilled from the element's text, with numbers turned into `\d+`. Shorten it to `\$\d+\.\d+`,
-keep **Keep length**, and the preview shows `Balance: $X.XX as of today`. **Save rule**. For one
-exact value, use **Part of the text: find exact text, replace** instead. See
+pick the element and set **Rule type** to **Part of the text: phone, card, amount… or regex**.
+**Find** is already set to **Amount of money** (guessed from the text) and **How** to **Keep
+length**, so the preview shows `Balance: $X.XX as of today`. **Save rule**. Prefer a believable
+value? Choose **Fake data** → **number**. For one exact value, use **Part of the text: find exact
+text, replace** instead. See
 [replace part of an element's text](03-configuration.md#replace-part-of-an-elements-text).
 
 ![Picker dialog replacing only the amount inside the picked element, with a live preview](images/picker-partial.png)
@@ -69,8 +70,9 @@ flowchart LR
    Each real name becomes a believable fake one, and the same person gets the same fake name on
    every page.
 2. Open **Edit rules…** in the popup. On the options page, in the site's card:
-   - **+ Regex pattern**: pattern `[\w.+-]+@[\w-]+\.[\w.]+`, how **Fake data** → **email**.
-     Every email on every page becomes `first.last@example.com`.
+   - **+ Find data**: find **Email address**, how **Fake data** → **email** (both are preselected).
+     Every email on every page becomes `first.last@example.com`. Phone numbers, card numbers,
+     account numbers, amounts and SIN/SSN work the same way, with no regex.
    - **+ Image**: selector `img`, image URL pattern `*avatar*`, how **Placeholder**.
      Or pick the client's logo with the picker, choose **Image from library** and **Upload…** a demo
      logo. The dialog tells you the size to use (e.g. _Best replacement: 240 × 80 px_), so you

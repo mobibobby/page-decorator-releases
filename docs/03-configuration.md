@@ -202,8 +202,8 @@ Site URL patterns pick the **host or domain**; use [levels](#levels-site--path--
 flowchart TD
   Q{"What shows<br/>the sensitive data?"}
   Q -->|"Text in a known place<br/>(a column, a header, a field)"| S["<b>selector</b> rule<br/>use the picker"]
-  Q -->|"Part of the text in a known place<br/>(just the amount in a label)"| P["<b>replace</b> or <b>regex</b> rule<br/>+ only inside a CSS selector<br/>picker: Part of the text"]
-  Q -->|"Text that can appear anywhere<br/>(emails, card numbers, a name)"| T["<b>regex</b> pattern rule"]
+  Q -->|"Part of the text in a known place<br/>(just the amount in a label)"| P["<b>replace</b> or <b>find data</b> rule<br/>+ only inside a CSS selector<br/>picker: Part of the text"]
+  Q -->|"Data that can appear anywhere<br/>(phones, cards, accounts, amounts, emails)"| T["<b>find data</b> rule<br/>choose a detector<br/>(or a custom regex)"]
   Q -->|"One known word, number or phrase,<br/>anywhere (the client's name, a total)"| RP["<b>replace</b> rule<br/>find → replace with"]
   Q -->|"A photo, avatar or logo"| I["<b>image</b> rule"]
   Q -->|"Pixels: chart, canvas,<br/>PDF, video, foreign widget"| C["<b>cover</b> rule"]
@@ -212,14 +212,14 @@ flowchart TD
   H -->|"Natural, believable"| F["fake"]
   H -->|"Keep layout, obviously hidden"| L["keepLength"]
   H -->|"Must be matchable by the client"| L4["last4"]
-  H -->|"Clearly redacted"| X["x / asterisk / fixed"]
+  H -->|"Clearly redacted"| X["dots / fixed text"]
   H -->|"Long free text"| B["blur"]
 ```
 
 | Mask style                      | `John Smith`    | `1234 5678 9012` |
 | ------------------------------- | --------------- | ---------------- |
-| `x`                             | `XXXXXXX`       | `XXXXXXX`        |
-| `asterisk`                      | `*******`       | `*******`        |
+| `asterisk` (Dots)               | `*******`       | `*******`        |
+| `fixed` (text `XXXXXXX`)        | `XXXXXXX`       | `XXXXXXX`        |
 | `fixed` (text `Customer`)       | `Customer`      | `Customer`       |
 | `keepLength`                    | `XXXX XXXXX`    | `XXXX XXXX XXXX` |
 | `last4`                         | `**** *mith`*   | `**** **** 9012` |
@@ -233,7 +233,7 @@ All options per rule type are in the [rule reference](04-rule-reference.md).
 ## Replace part of an element's text
 
 A **selector** rule always changes the element's _whole_ text. To change only part of it, use a
-**Replace text** or **Regex pattern** rule and put the selector in **only inside** (`within` in
+**Replace text** or **Find data** rule and put the selector in **only inside** (`within` in
 JSON). The rule then only searches inside matching elements, and replaces only what it finds.
 
 For `<em class="balance">Balance: $0.18 as of today</em>`:
@@ -242,17 +242,20 @@ For `<em class="balance">Balance: $0.18 as of today</em>`:
 | ------------------------ | ---------------- | -------------- | ---------------------------- | ---------------------------- |
 | Element (CSS)            | n/a              | `em.balance` ¹ | Keep length                  | `XXXXXXX: $X.XX XX XX XXXXX` |
 | Replace text             | `$0.18`          | `em.balance`   | replace with `$X.XX`         | `Balance: $X.XX as of today` |
-| Regex pattern            | `\$\d+\.\d+`     | `em.balance`   | Keep length                  | `Balance: $X.XX as of today` |
-| Regex pattern + template | `\$(\d+)\.(\d+)` | `em.balance`   | Template `$$${1\|mask:#}.••` | `Balance: $#.•• as of today` |
+| Find data: Amount        | detector         | `em.balance`   | Keep length                  | `Balance: $X.XX as of today` |
+| Find data: Amount        | detector         | `em.balance`   | Fake data → number           | `Balance: $4.71 as of today` |
+| Custom regex + template  | `\$(\d+)\.(\d+)` | `em.balance`   | Template `$$${1\|mask:#}.••` | `Balance: $#.•• as of today` |
 
 ¹ For an Element (CSS) rule, this is its selector.
 
-- **Replace text** finds one exact value. **Regex pattern** also catches other amounts on other
-  days. A [template](06-advanced-regex.md) rewrites the matched parts piece by piece.
+- **Replace text** finds one exact value. **Find data** also catches other amounts on other
+  days, with no regex: choose the **Amount of money** detector. A custom regex with a
+  [template](06-advanced-regex.md) rewrites the matched parts piece by piece.
 - **With the picker:** pick the element, then **Rule type → Part of the text: …**. The selector
-  becomes _Only inside_, the text or pattern is prefilled from the element, and a live preview
+  becomes _Only inside_, the detector is guessed from the element's text (the text is
+  prefilled for an exact match or a custom regex), and a live preview
   shows the result before you save.
-- **In the options page:** **+ Replace text** or **+ Regex pattern**, then fill **only inside
+- **In the options page:** **+ Replace text** or **+ Find data**, then fill **only inside
   (CSS selector)**. The dashed **Try it** box previews any sample text.
 - If a whole-text **Element (CSS)** rule also matches the same element, it wins and the partial
   rule doesn't apply. Turn one of them off.

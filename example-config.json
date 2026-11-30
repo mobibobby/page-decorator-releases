@@ -29,7 +29,8 @@
           "enabled": true,
           "type": "selector",
           "selector": ".balance",
-          "action": "x"
+          "action": "fixed",
+          "text": "XXXXXXX"
         },
         {
           "id": "r_notes",
@@ -50,8 +51,7 @@
           "id": "r_email",
           "enabled": true,
           "type": "text",
-          "pattern": "[\\w.+-]+@[\\w-]+\\.[\\w.]+",
-          "flags": "i",
+          "detect": "email",
           "action": "fake",
           "fakeKind": "email"
         },
@@ -63,14 +63,13 @@
           "flags": "i",
           "action": "template",
           "template": "$1-XX-XX",
-          "note": "Before the phone rule, which would also match dates. Keeps the year (see docs/08-advanced-regex.md)"
+          "note": "A custom regex with a template: keeps the year (see docs/08-advanced-regex.md)"
         },
         {
           "id": "r_phone",
           "enabled": true,
           "type": "text",
-          "pattern": "\\+?\\d[\\d ()-]{8,}\\d",
-          "flags": "",
+          "detect": "phone",
           "action": "keepLength",
           "maskChar": "#"
         },
@@ -177,7 +176,8 @@
                   "enabled": true,
                   "type": "selector",
                   "selector": ".secret-only",
-                  "action": "x"
+                  "action": "fixed",
+                  "text": "XXXXXXX"
                 }
               ],
               "disabledRules": [],
@@ -205,9 +205,26 @@
           "id": "t_card",
           "enabled": true,
           "type": "text",
-          "pattern": "\\b(?:\\d[ -]?){12,15}\\d\\b",
-          "flags": "",
+          "detect": "card",
           "action": "last4"
+        },
+        {
+          "id": "t_account",
+          "enabled": true,
+          "type": "text",
+          "detect": "account",
+          "afterLabel": true,
+          "action": "last4",
+          "note": "Only numbers after Account / Acct / A/C / IBAN, so order numbers stay readable"
+        },
+        {
+          "id": "t_amount",
+          "enabled": true,
+          "type": "text",
+          "detect": "amount",
+          "action": "fake",
+          "fakeKind": "number",
+          "within": ".deal-value"
         },
         {
           "id": "t_logo",

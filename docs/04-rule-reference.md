@@ -83,30 +83,61 @@ Masks all text inside the matching elements, plus their `title`, `alt`, `aria-la
 `placeholder` attributes. When the element is an `<input>` or `<textarea>`, its value is masked
 on screen.
 
-### `text`: mask text matching a regular expression, anywhere on the page
+### `text`: find data anywhere on the page (ready-made detectors or a regex)
 
-For a fixed word, number or phrase, [`replace`](#replace-replace-a-word-number-or-phrase-with-your-own-text) is simpler.
+In the options page this is **+ Find data**; in the picker, **Part of the text: phone, card,
+amount… or regex**. For a fixed word, number or phrase,
+[`replace`](#replace-replace-a-word-number-or-phrase-with-your-own-text) is simpler.
+
+For common data, choose a **detector**. No regular expression needed:
+
+```json
+{ "id": "r_card", "type": "text", "detect": "card", "action": "last4" }
+```
+
+| `detect`     | Finds                                                                                                             | Pre-selected mask  |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `phone`      | International numbers starting with `+` (`+1 416 555 0199`, `+44 20 7946 0958`, `+7 (495) 123-45-67`) and North American formats (`(416) 555-0199`, `416-555-0199`, `416.555.0199`, `416 555 0199`, `1-800-555-0199`) | Fake data → phone  |
+| `card`       | 13–19 digits, with or without spaces or dashes (`4111 1111 1111 1111`, `378282246310005`). Only numbers that pass the card checksum (Luhn), so random numbers are left alone | Keep last 4        |
+| `account`    | 6–17 digits, with or without spaces or dashes (`000 00 1234234`, `000001234234`, `12-3456-789012`). Dates are skipped | Keep last 4        |
+| `amount`     | Money with a symbol or code before or after (`$12,450.00`, `-$3.50`, `US$5`, `€3,50`, `12 345,67 €`, `CAD 1,200`, `1.200 EUR`), and plain numbers with exactly 2 decimals (`1,234.56`) | Keep length        |
+| `email`      | Email addresses (`jane.doe@acme.com`)                                                                             | Fake data → email  |
+| `nationalId` | Canadian Social Insurance Numbers (SIN: `046 454 286`, checksum-validated) and US Social Security Numbers (SSN: `123-45-6789`) | Keep last 4        |
+
+The pre-selected mask is only a starting point: any detector works with any mask, so a card
+number can show as `**** **** **** 1111` on one site and as a believable fake number on another.
+
+**Account numbers** look like any long number (order numbers, references). If a page has those
+too, turn on **Only after "Account"** (`"afterLabel": true`): then only numbers right after
+*Account*, *Acct*, *A/C* or *IBAN* (optionally followed by *No.*, *#* or *:*) are masked.
+
+```json
+{ "id": "r_acct", "type": "text", "detect": "account", "afterLabel": true, "action": "last4" }
+```
+
+For anything else, choose **Custom (regular expression)** and write a pattern:
 
 ```json
 {
   "id": "r2",
   "type": "text",
-  "pattern": "[\\w.+-]+@[\\w-]+\\.[\\w.]+",
+  "pattern": "\\bINV-\\d{6}\\b",
   "flags": "i",
-  "action": "fake",
-  "fakeKind": "email"
+  "action": "keepLength"
 }
 ```
 
-| Field      | Meaning                                                                                                                                                                                               |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pattern`  | JavaScript regular expression. In JSON, backslashes are doubled: `\\d`.                                                                                                                               |
-| `flags`    | Any of `i` (ignore case), `m`, `s`, `u`. `g` is always on. Default `i`.                                                                                                                               |
-| `within`   | Optional CSS selector ("only inside" in the options page): only search inside matching elements. Use it to [replace part of an element's text](03-configuration.md#replace-part-of-an-elements-text). |
-| `template` | For `action: "template"`: the replacement, built from groups and filters, e.g. `$1-XX-XX` or `${1\|mask}@$2`.                                                                                         |
+| Field        | Meaning                                                                                                                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `detect`     | A detector from the table above. When set, `pattern` and `flags` are not used.                                                                                                                         |
+| `afterLabel` | With `detect`: only match right after an account label (meant for `account`).                                                                                                                         |
+| `pattern`    | JavaScript regular expression, used when there is no `detect`. In JSON, backslashes are doubled: `\\d`.                                                                                                |
+| `flags`      | Any of `i` (ignore case), `m`, `s`, `u`. `g` is always on. Default `i`.                                                                                                                               |
+| `within`     | Optional CSS selector ("only inside" in the options page): only search inside matching elements. Use it to [replace part of an element's text](03-configuration.md#replace-part-of-an-elements-text). |
+| `template`   | For `action: "template"` (custom patterns only): the replacement, built from groups and filters, e.g. `$1-XX-XX` or `${1\|mask}@$2`.                                                                   |
 
-Text rules take every text action below, plus **`template`**: the replacement is built from the
-match's capture groups, with filters such as `mask`, `keepLast:4` and `fake:name`. See the
+Custom patterns take every text action below, plus **`template`**: the replacement is built from
+the match's capture groups, with filters such as `mask`, `keepLast:4` and `fake:name`. See the
 [advanced regex guide](06-advanced-regex.md) for the syntax and 29 tested examples.
 
 ```json
@@ -119,33 +150,24 @@ match's capture groups, with filters such as `mask`, `keepLast:4` and `fake:name
 }
 ```
 
-Only the matched part is replaced, e.g. `Call +1 416 555 0199` → `Call +# ### ### ####`.
-Patterns also apply to form field values and to `title`/`alt`/`aria-label`/`placeholder`.
-A pattern only matches inside a single text node. Text split across elements
+Only the matched part is replaced, e.g. `Call +1 416 555 0199` → `Call +X XXX XXX XXXX`.
+Detectors and patterns also apply to form field values and to `title`/`alt`/`aria-label`/`placeholder`.
+A match only happens inside a single text node. Text split across elements
 (`<b>John</b> Smith`) is matched piece by piece.
-
-#### Useful patterns
-
-| Data                          | Pattern                                              |
-| ----------------------------- | ---------------------------------------------------- |
-| Email                         | `[\\w.+-]+@[\\w-]+\\.[\\w.]+`                        |
-| Phone (North America)         | `\\+?1?[ .-]?\\(?\\d{3}\\)?[ .-]?\\d{3}[ .-]?\\d{4}` |
-| Card number                   | `\\b(?:\\d[ -]?){12,15}\\d\\b`                       |
-| Social Insurance Number (SIN) | `\\b\\d{3}[ -]?\\d{3}[ -]?\\d{3}\\b`                 |
-| Money                         | `\\$\\s?[\\d,]+(?:\\.\\d{2})?`                       |
-| A specific name               | `\\b(John                                            | Jane) Smith\\b` |
 
 ### Text actions (`selector` and `text` rules)
 
 | `action`     | Result for `John Smith` / `1234 5678 9012`                             | Options                                                                      |
 | ------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `x`          | `XXXXXXX` (always 7 characters)                                        |                                                                              |
-| `asterisk`   | `*******`                                                              |                                                                              |
-| `fixed`      | the `text` value, e.g. `Customer`                                      | `text` (default `[hidden]`)                                                  |
+| `asterisk`   | **Dots:** `*******` (always 7, hides the length); password dots in form fields |                                                                              |
+| `fixed`      | the `text` value, e.g. `Customer` or `XXXXXXX`                         | `text` (default `[hidden]`)                                                  |
 | `keepLength` | `XXXX XXXXX`: letters and digits replaced, spaces and punctuation kept | `maskChar` (default `X`)                                                     |
 | `last4`      | `**** **** 9012` (values with 4 or fewer digits stay fully visible)    | `maskChar` (default `*`)                                                     |
 | `fake`       | `Alex Turner` (consistent per value)                                   | `fakeKind`: `name`, `email`, `phone`, `number`, `company`, `address`, `text` |
 | `blur`       | original text, blurred                                                 | blurs the closest element; tooltips get `XXXX`                               |
+
+`x` (`XXXXXXX`, always 7 characters) still works in existing configs but is no longer offered in
+menus: use `fixed` with `"text": "XXXXXXX"`.
 
 `fake` details: `phone` and `number` keep the original format and randomize the digits.
 `email` gives `first.last@example.com`. `name` keeps the number of words (1 or 2) and the

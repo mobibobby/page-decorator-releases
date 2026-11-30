@@ -1,9 +1,13 @@
 # 6 · Advanced: regex templates
 
-A **Regex pattern** rule finds text with a regular expression (regex). With **How → Template**, you
-also decide what the match turns into: keep some parts, mask others, reorder them, or swap them
-for consistent fake data. Use it when the simple actions (Keep length, Keep last 4, Fake data, …)
-are too blunt.
+A **Find data** rule set to **Custom (regular expression)** finds text with a regular expression
+(regex). With **How → Template**, you also decide what the match turns into: keep some parts, mask
+others, reorder them, or swap them for consistent fake data. Use it when the simple actions (Keep
+length, Keep last 4, Fake data, …) are too blunt.
+
+> **Phone numbers, card numbers, account numbers, amounts, emails and SIN/SSN don't need a
+> regex.** Choose them in **Find** instead; see [detectors](04-rule-reference.md#text-find-data-anywhere-on-the-page-ready-made-detectors-or-a-regex).
+> This guide is for everything else, and for templates.
 
 ```mermaid
 flowchart LR
@@ -13,7 +17,8 @@ flowchart LR
   TT --> R["Shown<br/><code>XXXX.XXXXX@acme.com</code>"]
 ```
 
-In the options page: **+ Regex pattern** → type the pattern → **How: Template** → type the template.
+In the options page: **+ Find data** → **Find: Custom (regular expression)** → type the pattern →
+**How: Template** → type the template.
 The dashed **Try it** box under the rule shows the result for any sample text as you type.
 
 ## Template syntax
