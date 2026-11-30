@@ -1,0 +1,264 @@
+{
+  "version": 2,
+  "enabled": true,
+  "sites": [
+    {
+      "id": "site_fixture",
+      "name": "Local demo fixtures",
+      "enabled": true,
+      "urlPatterns": ["http://localhost:*/*", "http://127.0.0.1:*/*"],
+      "rules": [
+        {
+          "id": "r_name",
+          "enabled": true,
+          "type": "selector",
+          "selector": ".customer-name",
+          "action": "fake",
+          "fakeKind": "name",
+          "note": "Same real name always gets the same fake name"
+        },
+        {
+          "id": "r_account",
+          "enabled": true,
+          "type": "selector",
+          "selector": "td.account",
+          "action": "last4"
+        },
+        {
+          "id": "r_balance",
+          "enabled": true,
+          "type": "selector",
+          "selector": ".balance",
+          "action": "x"
+        },
+        {
+          "id": "r_notes",
+          "enabled": true,
+          "type": "selector",
+          "selector": ".notes",
+          "action": "blur"
+        },
+        {
+          "id": "r_company",
+          "enabled": true,
+          "type": "selector",
+          "selector": "[data-field=company]",
+          "action": "fixed",
+          "text": "Acme Corp"
+        },
+        {
+          "id": "r_email",
+          "enabled": true,
+          "type": "text",
+          "pattern": "[\\w.+-]+@[\\w-]+\\.[\\w.]+",
+          "flags": "i",
+          "action": "fake",
+          "fakeKind": "email"
+        },
+        {
+          "id": "r_dob",
+          "enabled": true,
+          "type": "text",
+          "pattern": "\\b(\\d{4})-\\d{2}-\\d{2}\\b",
+          "flags": "i",
+          "action": "template",
+          "template": "$1-XX-XX",
+          "note": "Before the phone rule, which would also match dates. Keeps the year (see docs/08-advanced-regex.md)"
+        },
+        {
+          "id": "r_phone",
+          "enabled": true,
+          "type": "text",
+          "pattern": "\\+?\\d[\\d ()-]{8,}\\d",
+          "flags": "",
+          "action": "keepLength",
+          "maskChar": "#"
+        },
+        {
+          "id": "r_ssn",
+          "enabled": true,
+          "type": "selector",
+          "selector": "input[name=sin]",
+          "action": "asterisk"
+        },
+        {
+          "id": "r_input_name",
+          "enabled": true,
+          "type": "selector",
+          "selector": "input[name=fullname]",
+          "action": "keepLength"
+        },
+        {
+          "id": "r_avatar",
+          "enabled": true,
+          "type": "image",
+          "selector": "img",
+          "srcPattern": "*avatar*",
+          "action": "placeholder"
+        },
+        {
+          "id": "r_photo",
+          "enabled": true,
+          "type": "image",
+          "selector": ".photo",
+          "action": "blur"
+        },
+        {
+          "id": "r_chart",
+          "enabled": true,
+          "type": "cover",
+          "selector": "canvas.chart",
+          "action": "placeholder",
+          "label": "Chart hidden for demo"
+        },
+        {
+          "id": "r_client_name",
+          "enabled": true,
+          "type": "replace",
+          "find": "Globex Corporation",
+          "replace": "Demo Corp",
+          "matchCase": false,
+          "wholeWord": true,
+          "note": "The client's name, wherever it appears"
+        },
+        {
+          "id": "r_rate",
+          "enabled": true,
+          "type": "replace",
+          "find": "0.18",
+          "replace": "0.00",
+          "matchCase": false,
+          "wholeWord": true,
+          "note": "Whole word: 10.18 is left alone"
+        }
+      ],
+      "scopes": [
+        {
+          "id": "scope_billing",
+          "name": "Billing view",
+          "enabled": true,
+          "path": "/index.html",
+          "params": ["tab=billing"],
+          "matchHash": false,
+          "rules": [
+            {
+              "id": "r_title",
+              "enabled": true,
+              "type": "selector",
+              "selector": "h1",
+              "action": "fixed",
+              "text": "Customers (billing view)",
+              "note": "Only when ?tab=billing is in the URL"
+            }
+          ],
+          "disabledRules": ["r_notes"],
+          "scopes": []
+        },
+        {
+          "id": "scope_spa",
+          "name": "SPA app",
+          "enabled": true,
+          "path": "/app/*",
+          "params": [],
+          "matchHash": false,
+          "rules": [],
+          "disabledRules": [],
+          "scopes": [
+            {
+              "id": "scope_secret",
+              "name": "Secret page",
+              "enabled": true,
+              "path": "/app/secret*",
+              "params": [],
+              "matchHash": false,
+              "rules": [
+                {
+                  "id": "r_secret",
+                  "enabled": true,
+                  "type": "selector",
+                  "selector": ".secret-only",
+                  "action": "x"
+                }
+              ],
+              "disabledRules": [],
+              "scopes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site_template",
+      "name": "Template: client CRM (disabled)",
+      "enabled": false,
+      "urlPatterns": ["https://crm.example.com/*"],
+      "rules": [
+        {
+          "id": "t_name",
+          "enabled": true,
+          "type": "selector",
+          "selector": ".contact-name",
+          "action": "fake",
+          "fakeKind": "name"
+        },
+        {
+          "id": "t_card",
+          "enabled": true,
+          "type": "text",
+          "pattern": "\\b(?:\\d[ -]?){12,15}\\d\\b",
+          "flags": "",
+          "action": "last4"
+        },
+        {
+          "id": "t_logo",
+          "enabled": true,
+          "type": "image",
+          "selector": "header img.logo",
+          "action": "placeholder"
+        }
+      ],
+      "scopes": [
+        {
+          "id": "t_accounts",
+          "name": "Accounts",
+          "enabled": true,
+          "path": "/accounts/*",
+          "params": [],
+          "matchHash": false,
+          "rules": [
+            {
+              "id": "t_iban",
+              "enabled": true,
+              "type": "selector",
+              "selector": ".iban",
+              "action": "last4"
+            }
+          ],
+          "disabledRules": [],
+          "scopes": [
+            {
+              "id": "t_billing",
+              "name": "Billing tab",
+              "enabled": true,
+              "path": "*",
+              "params": ["tab=billing"],
+              "matchHash": false,
+              "rules": [
+                {
+                  "id": "t_chart",
+                  "enabled": true,
+                  "type": "cover",
+                  "selector": "canvas",
+                  "action": "blur"
+                }
+              ],
+              "disabledRules": ["t_logo"],
+              "scopes": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "images": {}
+}

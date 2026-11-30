@@ -1,36 +1,47 @@
-# Page Decorator: downloads
+# Page Decorator
 
-**Show clients a real website without showing their data.** Page Decorator is a browser extension
-that masks names, account numbers, emails, photos, charts and form values **on screen** while you
-demo a live site.
+**Show clients a real website without showing their data.** Page Decorator is a Chrome and Edge
+extension that masks names, account numbers, emails, photos, charts and form values **on screen**
+while you demo a live site. You set the rules per website; nothing real is painted, not even for a
+split second.
 
-This repository only holds the ready-made downloads. No Node.js or developer tools are needed.
+| Without                                                                        | With Page Decorator                                                                                  |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| ![Sample page showing real names, accounts and photos](docs/images/before.png) | ![Same page with fake names, masked accounts, placeholders and covered chart](docs/images/after.png) |
 
-## Install (Chrome or Edge, about 5 minutes)
+This repository holds the ready-made downloads and the user guide. No developer tools are needed.
 
-1. Open the [latest release](../../releases/latest) and download from **Assets**:
-   - Chrome: `page-decorator-chrome-<version>.zip`
-   - Microsoft Edge: `page-decorator-edge-<version>.zip`
+## Install in 5 minutes
+
+1. Download the zip for your browser from the [latest release](../../releases/latest) (**Assets**):
+   `page-decorator-chrome-<version>.zip` or `page-decorator-edge-<version>.zip`.
 2. Unzip it and move the `page-decorator-…` folder somewhere permanent (for example Documents).
-   The browser loads the extension from that folder.
 3. Open `chrome://extensions` (Edge: `edge://extensions`), turn on **Developer mode**, click
    **Load unpacked** and choose the folder.
 4. Pin Page Decorator to the toolbar (puzzle icon → pin).
 
-The zip also contains `INSTALL.txt` with these steps and `example-config.json`, a config showing
-every feature (popup → **Edit rules…** → **Import**).
+Step-by-step with screenshots, updating and troubleshooting: [installation guide](docs/01-installation.md).
 
-## Update
+## User guide
 
-Download the new zip and unzip it. Replace the old folder with the new one and click the reload
-arrow on the Page Decorator card. Your rules are kept, because every version has the same extension ID.
+| #   | Guide                                                         | For                                       |
+| --- | ------------------------------------------------------------- | ----------------------------------------- |
+| 1   | [Installation, update and uninstall](docs/01-installation.md) | Everyone                                  |
+| 2   | [Quick demos](docs/02-quick-demos.md)                         | Your first rules, with the picker         |
+| 3   | [Configuration guide](docs/03-configuration.md)               | Sites, levels, selectors, images, backups |
+| 4   | [Rule reference](docs/04-rule-reference.md)                   | Every rule type and option                |
+| 5   | [Demo-day checklist and limits](docs/05-demo-checklist.md)    | Before every client call                  |
+| 6   | [Advanced: regex templates](docs/06-advanced-regex.md)        | Regular expressions with tested examples  |
 
-## Safari (Mac, iPad, iPhone)
-
-Safari versions are delivered through TestFlight. Ask the owner for an invitation.
+[`example-config.json`](example-config.json) (also inside each zip) shows every feature: import it
+from the options page to explore.
 
 ## Good to know
 
-- Masking is visual only: DevTools, View Source and autofill can still show real data.
+- **Masking is visual only.** DevTools, View Source and browser autofill can still show real data.
+  See the [limits](docs/05-demo-checklist.md#known-limits).
+- **Your rules stay in your browser.** The extension sends nothing anywhere and has no account or
+  server. Export your rules to a file to back them up or move them.
+- **Updates keep your rules.** Download the new zip, replace the folder, click reload on the
+  extension card. The options page shows your version and links here.
 - At start-up the browser may warn about developer-mode extensions. Choose **Keep**.
-- The extension stores your rules in the browser and sends nothing anywhere.
