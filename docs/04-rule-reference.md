@@ -2,7 +2,7 @@
 
 Every field and option. For concepts and how-to, see the [configuration guide](03-configuration.md).
 
-The config is one JSON document. It's stored in the browser (`chrome.storage.local`) and
+The config is one JSON document. It's stored in the browser's extension storage and
 imported/exported from the options page. [`example-config.json`](../example-config.json) shows
 every feature.
 

@@ -57,10 +57,10 @@ has two groups, is reported and not saved.
 
 ## Examples
 
-Each example lists the pattern, the template, and real input and output. These examples are
-checked by the unit tests, so they stay correct. **Flags**: `i` (ignore case) is the default in the
-options page; examples that say `flags: none` need the flags box cleared, because `[A-Z]` would
-otherwise also match lowercase letters.
+Each example lists the pattern, the template, and real input and output, and every example is
+tested. **Flags**: `i` (ignore case) is the default in the options page; examples that say
+`flags: none` need the flags box cleared, because `[A-Z]` would otherwise also match lowercase
+letters.
 
 ### 1. Email: mask the name, keep the company domain
 
