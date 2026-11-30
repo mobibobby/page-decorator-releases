@@ -2,29 +2,14 @@
 
 ## The model in one picture
 
-```mermaid
-erDiagram
-  CONFIG ||--o{ SITE : "sites"
-  CONFIG ||--o{ IMAGE : "images (uploaded)"
-  SITE ||--o{ RULE : "site-wide rules"
-  SITE ||--o{ LEVEL : "levels"
-  LEVEL ||--o{ RULE : "extra rules"
-  LEVEL ||--o{ LEVEL : "sub-levels (any depth)"
-  RULE }o--o| IMAGE : "custom image"
-  SITE {
-    string name
-    list urlPatterns "host or domain"
-  }
-  LEVEL {
-    string path "/accounts/*"
-    list params "tab=billing, !draft"
-    list disabledRules "inherited rules turned off"
-  }
-  RULE {
-    enum type "selector | text | image | cover"
-    enum action "how to mask"
-  }
-```
+<!-- diagram: config-model -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/config-model-dark.svg">
+    <img alt="The config holds sites and uploaded images. A site has a name, URL patterns, site-wide rules and levels. A level has a path, parameters, turned-off inherited rules, extra rules and sub-levels at any depth. A rule has a type and a mask, and can use an uploaded image." src="images/diagrams/config-model.svg" width="542">
+  </picture>
+</p>
+<!-- /diagram -->
 
 - A **site** is one client application: its **URL patterns** (host or domain) and the rules for
   **every page** on it.
@@ -37,13 +22,14 @@ erDiagram
 
 Configure what's common once, on the site. Then add only what's different for specific pages.
 
-```mermaid
-flowchart TD
-  S["<b>Site: Acme CRM</b><br/>crm.acme.com/*<br/>names → fake · emails → fake · avatars → placeholder"]
-  S --> A["<b>Level: Accounts</b><br/>path /accounts/*<br/>+ account numbers → last 4"]
-  S --> R["<b>Level: Reports</b><br/>path /reports/* · year=* · !draft<br/>+ charts → cover"]
-  A --> B["<b>Level: Billing tab</b><br/>params tab=billing<br/>+ card numbers → last 4<br/>− avatars → placeholder (turned off)"]
-```
+<!-- diagram: levels-tree -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/levels-tree-dark.svg">
+    <img alt="Example site Acme CRM on crm.acme.com fakes names and emails and replaces avatars. Its level Accounts, path /accounts/*, adds account numbers as last 4. Its level Reports, path /reports/* with year set and no draft, covers charts. Under Accounts, the level Billing tab adds card numbers as last 4 and turns the avatar rule off." src="images/diagrams/levels-tree.svg" width="490">
+  </picture>
+</p>
+<!-- /diagram -->
 
 | Page                                        | Levels that apply             | Effective rules                                                   |
 | ------------------------------------------- | ----------------------------- | ----------------------------------------------------------------- |
@@ -91,17 +77,14 @@ Numbers and IDs in the path become `*`, so `/accounts/42` gives `/accounts/*`.
 
 ## Where the config lives
 
-```mermaid
-flowchart LR
-  subgraph Browser
-    S[("Extension storage")]
-    P["Popup<br/>switches"] <--> S
-    O["Options page<br/>editor"] <--> S
-    K["Picker"] --> S
-  end
-  O -- "Export site / Export all" --> F["client .json files<br/>(e.g. acme.json)"]
-  F -- "Import merge / replace" --> O
-```
+<!-- diagram: storage-and-files -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/storage-and-files-dark.svg">
+    <img alt="Inside the browser, the popup and the options page read and write the extension storage, and the picker saves rules to it. The options page exports sites to client JSON files and imports them back, merged or replaced." src="images/diagrams/storage-and-files.svg" width="835">
+  </picture>
+</p>
+<!-- /diagram -->
 
 The browser's extension storage is what's live. The JSON files you export are your copies. Keep
 one file per client, e.g. `acme.json`.
@@ -119,16 +102,14 @@ nothing is changed.
 
 ## Where your data is stored
 
-```mermaid
-flowchart LR
-  subgraph Profile["Browser profile (on this computer)"]
-    DB[("Extension storage<br/>chrome.storage.local<br/>one JSON value: <code>config</code>")]
-    DB --- R["sites, levels, rules"]
-    DB --- I["images: id → data URL<br/>(base64 copy of each upload)"]
-  end
-  DB -- "Export" --> J["client.json<br/>rules + used images inline"]
-  N["Placeholders and blurs:<br/>generated on the fly, never stored"]
-```
+<!-- diagram: where-data-lives -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/where-data-lives-dark.svg">
+    <img alt="Everything is stored in the browser profile on this computer, in extension storage as one JSON value named config: sites, levels and rules, and uploaded images as data URLs. Export writes a client JSON file with the rules and the images they use. Placeholders and blurs are generated on the fly and never stored." src="images/diagrams/where-data-lives.svg" width="734">
+  </picture>
+</p>
+<!-- /diagram -->
 
 | What                            | Where                                                            | Notes                                                                                                           |
 | ------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -198,23 +179,14 @@ Site URL patterns pick the **host or domain**; use [levels](#levels-site--path--
 
 ## Which rule type?
 
-```mermaid
-flowchart TD
-  Q{"What shows<br/>the sensitive data?"}
-  Q -->|"Text in a known place<br/>(a column, a header, a field)"| S["<b>selector</b> rule<br/>use the picker"]
-  Q -->|"Part of the text in a known place<br/>(just the amount in a label)"| P["<b>replace</b> or <b>find data</b> rule<br/>+ only inside a CSS selector<br/>picker: Part of the text"]
-  Q -->|"Data that can appear anywhere<br/>(phones, cards, accounts, amounts, emails)"| T["<b>find data</b> rule<br/>choose a detector<br/>(or a custom regex)"]
-  Q -->|"One known word, number or phrase,<br/>anywhere (the client's name, a total)"| RP["<b>replace</b> rule<br/>find → replace with"]
-  Q -->|"A photo, avatar or logo"| I["<b>image</b> rule"]
-  Q -->|"Pixels: chart, canvas,<br/>PDF, video, foreign widget"| C["<b>cover</b> rule"]
-  S --> H{"How should it look?"}
-  T --> H
-  H -->|"Natural, believable"| F["fake"]
-  H -->|"Keep layout, obviously hidden"| L["keepLength"]
-  H -->|"Must be matchable by the client"| L4["last4"]
-  H -->|"Clearly redacted"| X["dots / fixed text"]
-  H -->|"Long free text"| B["blur"]
-```
+<!-- diagram: which-rule-type -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/which-rule-type-dark.svg">
+    <img alt="Choosing a rule type. Text in a known place: element rule. Part of an element's text: replace or find data rule limited to that element. Data anywhere: find data rule. One known word anywhere: replace rule. Photos and logos: image rule. Charts, canvas, PDF or video: cover rule." src="images/diagrams/which-rule-type.svg" width="758">
+  </picture>
+</p>
+<!-- /diagram -->
 
 | Mask style                      | `John Smith`    | `1234 5678 9012` |
 | ------------------------------- | --------------- | ---------------- |

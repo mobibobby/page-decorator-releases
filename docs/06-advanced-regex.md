@@ -9,13 +9,14 @@ length, Keep last 4, Fake data, …) are too blunt.
 > regex.** Choose them in **Find** instead; see [detectors](04-rule-reference.md#text-find-data-anywhere-on-the-page-ready-made-detectors-or-a-regex).
 > This guide is for everything else, and for templates.
 
-```mermaid
-flowchart LR
-  T["Text on the page<br/><code>john.smith@acme.com</code>"] --> P["Pattern<br/><code>([\w.+-]+)@([\w-]+(?:\.[\w-]+)+)</code>"]
-  P --> G["Groups<br/>$1 = john.smith<br/>$2 = acme.com"]
-  G --> TT["Template<br/><code>${1|mask}@$2</code>"]
-  TT --> R["Shown<br/><code>XXXX.XXXXX@acme.com</code>"]
-```
+<!-- diagram: template-flow -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/template-flow-dark.svg">
+    <img alt="How a template works. The text john.smith@acme.com matches the pattern with two groups: group 1 is john.smith and group 2 is acme.com. The template mask of group 1, at, group 2 shows XXXX.XXXXX@acme.com." src="images/diagrams/template-flow.svg" width="304">
+  </picture>
+</p>
+<!-- /diagram -->
 
 In the options page: **+ Find data** → **Find: Custom (regular expression)** → type the pattern →
 **How: Template** → type the template.

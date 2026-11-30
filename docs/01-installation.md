@@ -3,11 +3,14 @@
 No developer tools needed: you download a ready-made version and load it into your browser. It
 takes about 5 minutes.
 
-```mermaid
-flowchart LR
-  Z["Download the zip<br/>from the releases page"] --> L["Load it into Chrome or Edge"] --> D["Pin the icon"]
-
-```
+<!-- diagram: install-flow -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/install-flow-dark.svg">
+    <img alt="Installing in three steps: download the zip from the releases page, load it into Chrome or Edge, pin the icon." src="images/diagrams/install-flow.svg" width="686">
+  </picture>
+</p>
+<!-- /diagram -->
 
 ## What you need
 

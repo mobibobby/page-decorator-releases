@@ -9,22 +9,14 @@ demo.
 
 **Goal:** hide account numbers on a page, without writing any CSS.
 
-```mermaid
-sequenceDiagram
-  actor You
-  participant Popup
-  participant Page
-  participant Rules as Saved rules
-  You->>Popup: Add site
-  Popup->>Rules: new site "localhost" (http://localhost:4321/*)
-  You->>Popup: Pick element to mask
-  Popup->>Page: start picker
-  You->>Page: hover + click an account number
-  Page->>You: dialog: selector, scope, mask style
-  You->>Page: All similar · Keep last 4 · Save rule
-  Page->>Rules: save rule
-  Rules-->>Page: applied instantly (no reload)
-```
+<!-- diagram: quick-demo-sequence -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/quick-demo-sequence-dark.svg">
+    <img alt="Quick demo sequence. You add a site in the popup, which saves it. You start the picker, click an account number on the page, choose All similar and Keep last 4 in the dialog, and save. The rule is saved and applied to the page at once, without a reload." src="images/diagrams/quick-demo-sequence.svg" width="854">
+  </picture>
+</p>
+<!-- /diagram -->
 
 1. Click the toolbar icon. The popup says _No site configured for this page_. Click **Add site**.
 2. Click **Pick element to mask**. Hover over the page. The element under the mouse is outlined.
@@ -58,13 +50,14 @@ text, replace** instead. See
 **Goal:** a reusable config for client "Acme" that fakes names, hides emails anywhere, replaces
 avatars and covers a chart. Then save it as a file.
 
-```mermaid
-flowchart LR
-  P["Picker<br/>(names, accounts)"] --> O["Options page<br/>(patterns, images, covers)"]
-  O --> T["Walk every demo screen"]
-  T -->|missed something| P
-  T --> E["Export site → acme.json"] --> G["keep the file"]
-```
+<!-- diagram: client-config-loop -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/client-config-loop-dark.svg">
+    <img alt="Preparing a client config: use the picker for names and accounts, add patterns, images and covers on the options page, walk every demo screen and go back to the picker if something was missed, then export the site to a file and keep it." src="images/diagrams/client-config-loop.svg" width="358">
+  </picture>
+</p>
+<!-- /diagram -->
 
 1. Use the picker as in Demo A on a customer name. Choose **Fake realistic data** → kind **name**.
    Each real name becomes a believable fake one, and the same person gets the same fake name on
@@ -101,13 +94,14 @@ On another machine, or after reinstalling: options page → **Import (merge)** �
 **Goal:** names and emails masked everywhere on the client's domain; account numbers only in the
 accounts section; card numbers only on the billing tab, where avatars should stay visible.
 
-```mermaid
-flowchart LR
-  S["Site<br/>every page"] --> A["Level: /accounts/*"] --> B["Level: ?tab=billing"]
-  S -. "names, emails, avatars" .-> P1(("/contacts"))
-  A -. "+ account numbers" .-> P2(("/accounts/42"))
-  B -. "+ card numbers<br/>− avatars" .-> P3(("/accounts/42?tab=billing"))
-```
+<!-- diagram: levels-example -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/levels-example-dark.svg">
+    <img alt="A site with two nested levels. The site masks names, emails and avatars on every page such as /contacts. The level /accounts/* adds account numbers on /accounts/42. The level ?tab=billing below it adds card numbers and turns avatars off on /accounts/42?tab=billing." src="images/diagrams/levels-example.svg" width="537">
+  </picture>
+</p>
+<!-- /diagram -->
 
 1. On any page of the site, use the picker for names and emails and choose **Save to: Acme CRM**
    (the site level). These now apply to every page on the domain.
